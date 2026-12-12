@@ -1,0 +1,12 @@
+{
+  "name": "arnavs-antique-collection",
+  "version": "1.0.0",
+  "description": "Arnav's Antique Collection - A modular gallery of quiet luxury, kinetic, and minimalist timepieces.",
+  "main": "index.html",
+  "scripts": {
+    "dev": "npx http-server -p 8080"
+  },
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  }
+}

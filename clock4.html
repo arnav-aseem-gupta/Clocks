@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clock 4 - Diurna</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Outfit:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=3">
+    <style>
+        .clock-container {
+            flex-direction: column;
+            position: relative;
+        }
+
+        .circular-clock-container {
+            position: relative;
+            width: 84vh;
+            height: 84vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .clock-dial {
+            position: absolute;
+            width: 80vh;
+            height: 80vh;
+            border: 2px solid rgba(var(--accent-gold-rgb), 0.25);
+            border-radius: 50%;
+            background: radial-gradient(
+                circle at center,
+                rgba(255, 255, 255, 0.015) 0%,
+                rgba(5, 10, 36, 0.45) 60%,
+                rgba(2, 4, 18, 0.75) 100%
+            );
+            box-shadow:
+                inset 0 0 30px rgba(0, 0, 0, 0.6),
+                inset 0 0 10px rgba(var(--accent-gold-rgb), 0.05),
+                0 0 25px rgba(var(--accent-gold-rgb), 0.08),
+                0 15px 45px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            user-select: none;
+        }
+
+        #guilloche-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .dial-tracks-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .dial-markings {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        .hour-numeral {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            font-family: var(--font-mono);
+            font-size: 2.1vh;
+            font-weight: 500;
+            color: var(--text-secondary);
+            letter-spacing: -0.01em;
+            transform-origin: center center;
+            transition: color 0.3s ease, text-shadow 0.3s ease, transform 0.3s ease;
+            will-change: transform, color;
+        }
+
+        .hour-numeral.active {
+            color: var(--accent-red);
+            font-weight: 700;
+            text-shadow: 0 0 14px rgba(var(--accent-red-rgb), 0.55);
+        }
+
+        .hand-assembly {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            pointer-events: none;
+            z-index: 10;
+            transform-origin: center center;
+            will-change: transform;
+        }
+
+        .single-hand {
+            position: absolute;
+            left: 50%;
+            bottom: 0;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            filter: drop-shadow(0 0 8px rgba(var(--accent-red-rgb), 0.4));
+        }
+
+        .hand-svg {
+            width: 24px;
+            height: 38.5vh;
+            overflow: visible;
+        }
+
+        .clock-pivot {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 18px;
+            height: 18px;
+            background: var(--bg-darker);
+            border: 2px solid var(--accent-gold);
+            box-shadow: 0 0 10px rgba(var(--accent-gold-rgb), 0.4);
+            border-radius: 50%;
+            z-index: 15;
+            pointer-events: none;
+        }
+
+        .pivot-dot {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 6px;
+            height: 6px;
+            background: var(--accent-red);
+            box-shadow: 0 0 6px rgba(var(--accent-red-rgb), 0.6);
+            border-radius: 50%;
+        }
+
+        .horology-badge {
+            margin-top: 3.5vh;
+            display: flex;
+            align-items: center;
+            gap: 1.5vw;
+            padding: 1vh 2.4vh;
+            background: rgba(255, 255, 255, 0.015);
+            border: 1px solid rgba(var(--accent-gold-rgb), 0.15);
+            border-radius: 30px;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            z-index: 10;
+        }
+
+        .badge-title {
+            font-family: var(--font-mono);
+            font-size: 1.5vh;
+            color: var(--accent-gold);
+            letter-spacing: 0.2em;
+            font-weight: 500;
+        }
+
+        .badge-separator {
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: rgba(var(--accent-gold-rgb), 0.4);
+        }
+
+        .badge-time {
+            font-family: var(--font-sans);
+            font-size: 1.5vh;
+            color: var(--text-primary);
+            font-weight: 400;
+            letter-spacing: 0.1em;
+            min-width: 6.5ch;
+        }
+
+        .badge-phase {
+            font-family: var(--font-sans);
+            font-size: 1.2vh;
+            color: rgba(var(--accent-gold-rgb), 0.6);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+
+        @media (max-width: 768px) {
+            .circular-clock-container {
+                width: 86vw;
+                height: 86vw;
+            }
+            .clock-dial {
+                width: 82vw;
+                height: 82vw;
+            }
+            .hour-numeral {
+                font-size: 1.7vh;
+            }
+            .hand-svg {
+                height: 39vw;
+            }
+            .clock-pivot {
+                width: 14px;
+                height: 14px;
+            }
+            .horology-badge {
+                margin-top: 2.5vh;
+                padding: 0.8vh 1.8vh;
+                gap: 1.5vw;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-wrapper">
+        <div class="ambient-glow" id="glow-1"></div>
+        <div class="ambient-glow" id="glow-2"></div>
+        <div class="ambient-glow" id="glow-3"></div>
+
+        <div class="clock-view">
+            <button class="back-btn" id="back-btn">← COLLECTION</button>
+
+            <div class="clock-container">
+                <div class="circular-clock-container">
+                    <div class="clock-dial" id="clock-dial">
+                        <canvas id="guilloche-canvas"></canvas>
+
+                        <svg class="dial-tracks-svg" viewBox="0 0 1000 1000">
+                            <circle cx="500" cy="500" r="452" fill="none" stroke="rgba(212, 188, 143, 0.22)" stroke-width="1.2" />
+                            <circle cx="500" cy="500" r="418" fill="none" stroke="rgba(212, 188, 143, 0.22)" stroke-width="1.2" />
+                            <g id="track-ticks-group"></g>
+                        </svg>
+
+                        <div class="dial-markings" id="hour-numerals-container"></div>
+
+                        <div class="hand-assembly" id="hand-assembly">
+                            <div class="single-hand">
+                                <svg class="hand-svg" viewBox="0 0 30 520" preserveAspectRatio="xMidYMax meet">
+                                    <polygon points="15,525 11,480 19,480" fill="#d93838" />
+                                    <polygon points="13.5,480 16.5,480 16,260 14,260" fill="#d93838" />
+                                    <path d="M 15 150 L 25 205 L 15 260 L 5 205 Z" fill="#d93838" />
+                                    <path d="M 15 168 L 21.5 205 L 15 242 L 8.5 205 Z" fill="rgba(5, 10, 36, 0.85)" />
+                                    <polygon points="13.8,150 16.2,150 15.4,18 15,6 14.6,18" fill="#d93838" />
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="clock-pivot">
+                            <div class="pivot-dot"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="horology-badge">
+                    <span class="badge-title">DIURNA</span>
+                    <span class="badge-separator"></span>
+                    <span class="badge-time" id="digital-time">00:00:00</span>
+                    <span class="badge-separator"></span>
+                    <span class="badge-phase" id="day-phase">SOLAR NOON</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js?v=3"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const clockDial = document.getElementById('clock-dial');
+            const canvas = document.getElementById('guilloche-canvas');
+            const tracksTicksGroup = document.getElementById('track-ticks-group');
+            const numeralsContainer = document.getElementById('hour-numerals-container');
+            const handAssembly = document.getElementById('hand-assembly');
+            const digitalTime = document.getElementById('digital-time');
+            const dayPhase = document.getElementById('day-phase');
+
+            const SVG_NS = 'http://www.w3.org/2000/svg';
+
+            function createSvgElement(tag, attrs) {
+                const el = document.createElementNS(SVG_NS, tag);
+                for (const [key, value] of Object.entries(attrs)) {
+                    el.setAttribute(key, value);
+                }
+                return el;
+            }
+
+            function buildRailroadTicks() {
+                tracksTicksGroup.innerHTML = '';
+                const cx = 500;
+                const cy = 500;
+                const rOuter = 452;
+                const rInner = 418;
+                const rMid = (rOuter + rInner) / 2;
+                const dotOffsets = [2.5, 5.0, 10.0, 12.5];
+
+                for (let h = 0; h < 24; h++) {
+                    const baseAngle = h * 15;
+                    const radH = ((baseAngle - 90) * Math.PI) / 180;
+
+                    tracksTicksGroup.appendChild(createSvgElement('line', {
+                        x1: (cx + rInner * Math.cos(radH)).toFixed(2),
+                        y1: (cy + rInner * Math.sin(radH)).toFixed(2),
+                        x2: (cx + rOuter * Math.cos(radH)).toFixed(2),
+                        y2: (cy + rOuter * Math.sin(radH)).toFixed(2),
+                        stroke: 'rgba(212, 188, 143, 0.65)',
+                        'stroke-width': '1.8',
+                        'stroke-linecap': 'square',
+                    }));
+
+                    const radHalf = ((baseAngle + 7.5 - 90) * Math.PI) / 180;
+                    tracksTicksGroup.appendChild(createSvgElement('line', {
+                        x1: (cx + (rInner + 5) * Math.cos(radHalf)).toFixed(2),
+                        y1: (cy + (rInner + 5) * Math.sin(radHalf)).toFixed(2),
+                        x2: (cx + (rOuter - 5) * Math.cos(radHalf)).toFixed(2),
+                        y2: (cy + (rOuter - 5) * Math.sin(radHalf)).toFixed(2),
+                        stroke: 'rgba(212, 188, 143, 0.38)',
+                        'stroke-width': '1.2',
+                        'stroke-linecap': 'round',
+                    }));
+
+                    dotOffsets.forEach((degOffset) => {
+                        const radDot = ((baseAngle + degOffset - 90) * Math.PI) / 180;
+                        tracksTicksGroup.appendChild(createSvgElement('circle', {
+                            cx: (cx + rMid * Math.cos(radDot)).toFixed(2),
+                            cy: (cy + rMid * Math.sin(radDot)).toFixed(2),
+                            r: '1.8',
+                            fill: 'rgba(212, 188, 143, 0.45)',
+                        }));
+                    });
+                }
+            }
+
+            function buildHourNumerals() {
+                numeralsContainer.innerHTML = '';
+                return Array.from({ length: 24 }, (_, idx) => {
+                    const num = idx + 1;
+                    const el = document.createElement('div');
+                    el.className = 'hour-numeral';
+                    el.dataset.hour = num;
+                    el.textContent = num;
+                    numeralsContainer.appendChild(el);
+                    return el;
+                });
+            }
+
+            const numerals = buildHourNumerals();
+
+            function updateNumeralRadius() {
+                const radius = clockDial.getBoundingClientRect().width / 2;
+                const numDistance = radius * 0.745;
+
+                numerals.forEach((el, index) => {
+                    const num = index + 1;
+                    const angleDeg = ((num - 12 + 24) % 24) * 15;
+                    el.style.transform = `translate(-50%, -50%) rotate(${angleDeg}deg) translateY(${numDistance.toFixed(1)}px) rotate(180deg)`;
+                });
+            }
+
+            function traceScallopedRing(ctx, cx, cy, rPeak, numLobes, steps) {
+                const rValley = rPeak * 0.88;
+                ctx.beginPath();
+                for (let s = 0; s <= steps; s++) {
+                    const theta = (s / steps) * 2 * Math.PI;
+                    const scallop = (1 + Math.cos(numLobes * theta)) / 2;
+                    const r = rValley + (rPeak - rValley) * Math.pow(scallop, 0.85);
+                    const x = cx + r * Math.cos(theta);
+                    const y = cy + r * Math.sin(theta);
+                    if (s === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.closePath();
+            }
+
+            function renderGuilloche() {
+                const size = clockDial.getBoundingClientRect().width;
+                if (size <= 0) return;
+
+                const dpr = window.devicePixelRatio || 2;
+                canvas.width = size * dpr;
+                canvas.height = size * dpr;
+                const ctx = canvas.getContext('2d');
+                ctx.scale(dpr, dpr);
+                ctx.clearRect(0, 0, size, size);
+
+                const cx = size / 2;
+                const cy = size / 2;
+                const rMax = size * 0.315;
+                const rMin = size * 0.045;
+                const numLobes = 48;
+                const lobeSpan = (2 * Math.PI) / numLobes;
+                const numRings = 40;
+
+                ctx.lineCap = 'round';
+                ctx.lineWidth = 0.75;
+
+                for (let j = 1; j <= numRings; j++) {
+                    const t = j / numRings;
+                    const rPeak = rMin + t * (rMax - rMin);
+                    ctx.strokeStyle = `rgba(212, 188, 143, ${(0.08 + t * 0.24).toFixed(3)})`;
+                    traceScallopedRing(ctx, cx, cy, rPeak, numLobes, numLobes * 16);
+                    ctx.stroke();
+                }
+
+                ctx.lineWidth = 0.7;
+                ctx.strokeStyle = 'rgba(212, 188, 143, 0.12)';
+                const rCreaseEnd = rMax * 0.88;
+                for (let k = 0; k < numLobes; k++) {
+                    const angle = (k + 0.5) * lobeSpan;
+                    ctx.beginPath();
+                    ctx.moveTo(cx + rMin * Math.cos(angle), cy + rMin * Math.sin(angle));
+                    ctx.lineTo(cx + rCreaseEnd * Math.cos(angle), cy + rCreaseEnd * Math.sin(angle));
+                    ctx.stroke();
+                }
+
+                ctx.lineWidth = 1.0;
+                ctx.strokeStyle = 'rgba(212, 188, 143, 0.38)';
+                traceScallopedRing(ctx, cx, cy, rMax, numLobes, numLobes * 24);
+                ctx.stroke();
+            }
+
+            function getDiurnalPhase(hours) {
+                if (hours >= 5 && hours < 8) return 'DAWN';
+                if (hours >= 8 && hours < 11.5) return 'MORNING';
+                if (hours >= 11.5 && hours < 13.5) return 'SOLAR NOON';
+                if (hours >= 13.5 && hours < 17.5) return 'AFTERNOON';
+                if (hours >= 17.5 && hours < 20.5) return 'DUSK';
+                return 'NIGHT';
+            }
+
+            let lastActiveHour = null;
+            let lastTimeStr = '';
+
+            function updateActiveHourHighlight(currentHourFloat) {
+                let nearestHour = Math.round(currentHourFloat);
+                if (nearestHour === 0) nearestHour = 24;
+                if (nearestHour === lastActiveHour) return;
+
+                lastActiveHour = nearestHour;
+                numerals.forEach((el) => {
+                    el.classList.toggle('active', Number(el.dataset.hour) === nearestHour);
+                });
+            }
+
+            function updateClock() {
+                const now = new Date();
+                const rawSecs = now.getSeconds();
+                const rawMins = now.getMinutes();
+                const rawHrs = now.getHours();
+
+                const totalHours = rawHrs + rawMins / 60 + rawSecs / 3600 + now.getMilliseconds() / 3600000;
+                const hourAngle = ((totalHours - 12 + 24) % 24) * 15;
+
+                handAssembly.style.transform = `rotate(${hourAngle.toFixed(4)}deg)`;
+                updateActiveHourHighlight(totalHours);
+
+                const timeStr = [rawHrs, rawMins, rawSecs]
+                    .map((n) => String(n).padStart(2, '0'))
+                    .join(':');
+
+                if (timeStr !== lastTimeStr) {
+                    lastTimeStr = timeStr;
+                    digitalTime.textContent = timeStr;
+                    dayPhase.textContent = getDiurnalPhase(totalHours);
+                }
+
+                requestAnimationFrame(updateClock);
+            }
+
+            buildRailroadTicks();
+            updateNumeralRadius();
+            renderGuilloche();
+            requestAnimationFrame(updateClock);
+
+            window.addEventListener('resize', () => {
+                updateNumeralRadius();
+                renderGuilloche();
+            });
+        });
+    </script>
+</body>
+</html>

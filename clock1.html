@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clock 1 - Columna</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Outfit:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=3">
+    <style>
+        :root {
+            --bar-width: 130px;
+            --bar-height: 52vh;
+            --digit-height: calc(var(--bar-height) / 10);
+            --transition-bounce: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+            --transition-smooth: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .app-container {
+            width: 90%;
+            max-width: 1000px;
+            padding: 2vh 0;
+            z-index: 10;
+            position: relative;
+        }
+
+        .display-section {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .meter-container {
+            position: relative;
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 2.5vw;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .meter-bar {
+            position: relative;
+            width: 100%;
+            max-width: var(--bar-width);
+            height: var(--bar-height);
+            overflow: hidden;
+            justify-self: center;
+            border: 1px solid rgba(var(--accent-gold-rgb), 0.12);
+            background: linear-gradient(
+                90deg,
+                rgba(255, 255, 255, 0.03) 0%,
+                rgba(255, 255, 255, 0.08) 12%,
+                rgba(255, 255, 255, 0) 50%,
+                rgba(0, 0, 0, 0.25) 100%
+            );
+            border-radius: var(--border-radius-lg);
+            box-shadow:
+                inset -3px 0 10px rgba(0, 0, 0, 0.5),
+                inset 3px 0 5px rgba(255, 255, 255, 0.03),
+                0 8px 32px rgba(0, 0, 0, 0.4);
+            transition: var(--transition-bounce);
+            will-change: transform;
+        }
+
+        .digits-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .digit {
+            height: var(--digit-height);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-mono);
+            font-size: 2.8vh;
+            font-weight: 500;
+            color: var(--text-secondary);
+            user-select: none;
+            transition: var(--transition-smooth);
+        }
+
+        .digit.active {
+            font-size: 3.2vh;
+            font-weight: 600;
+            color: var(--accent-red);
+            text-shadow: 0 0 15px rgba(var(--accent-red-rgb), 0.35);
+            transform: scale(1.15);
+        }
+
+        .viewfinder-lens {
+            position: absolute;
+            left: -2vw;
+            right: -2vw;
+            top: calc(50% - (var(--digit-height) / 2));
+            height: var(--digit-height);
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            background: linear-gradient(
+                to bottom,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(255, 255, 255, 0.008) 50%,
+                rgba(255, 255, 255, 0) 100%
+            );
+            box-shadow:
+                0 0 25px rgba(0, 0, 0, 0.4),
+                inset 0 0 15px rgba(255, 255, 255, 0.02);
+            pointer-events: none;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .viewfinder-lens::before,
+        .viewfinder-lens::after {
+            content: '';
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--accent-red);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--accent-red);
+            top: calc(50% - 2px);
+            opacity: 0.65;
+        }
+
+        .viewfinder-lens::before {
+            left: 20px;
+        }
+
+        .viewfinder-lens::after {
+            right: 20px;
+        }
+
+        .lens-glow {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                to bottom,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(255, 255, 255, 0.01) 50%,
+                rgba(255, 255, 255, 0) 100%
+            );
+        }
+
+        @media (max-width: 768px) {
+            :root {
+                --bar-height: 22vh;
+                --bar-width: 65px;
+            }
+            .app-container {
+                width: 95%;
+                max-width: 460px;
+            }
+            .digit {
+                font-size: 2.2vh;
+            }
+            .digit.active {
+                font-size: 2.5vh;
+            }
+            .viewfinder-lens::before { left: 10px; }
+            .viewfinder-lens::after { right: 10px; }
+        }
+
+        @media (max-width: 480px) {
+            :root {
+                --bar-width: 45px;
+            }
+            .meter-container {
+                gap: 1.5vw;
+            }
+            .digit {
+                font-size: 2.0vh;
+            }
+            .digit.active {
+                font-size: 2.2vh;
+            }
+            .viewfinder-lens::before,
+            .viewfinder-lens::after {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-wrapper">
+        <div class="ambient-glow" id="glow-1"></div>
+        <div class="ambient-glow" id="glow-2"></div>
+        <div class="ambient-glow" id="glow-3"></div>
+
+        <div class="clock-view">
+            <button class="back-btn" id="back-btn">← COLLECTION</button>
+
+            <div class="clock-container">
+                <div class="app-container">
+                    <main class="display-section">
+                        <div class="meter-container">
+                            <div class="meter-bar"><div class="digits-container"></div></div>
+                            <div class="meter-bar"><div class="digits-container"></div></div>
+                            <div class="meter-bar"><div class="digits-container"></div></div>
+                            <div class="meter-bar"><div class="digits-container"></div></div>
+                            <div class="meter-bar"><div class="digits-container"></div></div>
+                            <div class="meter-bar"><div class="digits-container"></div></div>
+
+                            <div class="viewfinder-lens">
+                                <div class="lens-glow"></div>
+                            </div>
+                        </div>
+                    </main>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js?v=3"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const meterBars = document.querySelectorAll('.meter-bar');
+            const barDigits = Array.from(meterBars, (bar) => {
+                const container = bar.querySelector('.digits-container');
+                return Array.from({ length: 10 }, (_, i) => {
+                    const digit = document.createElement('div');
+                    digit.className = 'digit';
+                    digit.textContent = i;
+                    container.appendChild(digit);
+                    return digit;
+                });
+            });
+
+            let lastTime = '';
+
+            function updateClock() {
+                const now = new Date();
+                const time = [
+                    now.getHours(),
+                    now.getMinutes(),
+                    now.getSeconds(),
+                ]
+                    .map((n) => String(n).padStart(2, '0'))
+                    .join('');
+
+                if (time !== lastTime) {
+                    for (let i = 0; i < 6; i++) {
+                        const value = Number(time[i]);
+                        barDigits[i].forEach((el, idx) => {
+                            el.classList.toggle('active', idx === value);
+                        });
+                        meterBars[i].style.transform = `translateY(calc((4.5 - ${value}) * var(--digit-height)))`;
+                    }
+                    lastTime = time;
+                }
+
+                requestAnimationFrame(updateClock);
+            }
+
+            requestAnimationFrame(updateClock);
+        });
+    </script>
+</body>
+</html>

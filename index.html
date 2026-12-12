@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clocks</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Outfit:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=3">
+</head>
+
+<body>
+    <div class="app-wrapper">
+        <div class="ambient-glow" id="glow-1"></div>
+        <div class="ambient-glow" id="glow-2"></div>
+        <div class="ambient-glow" id="glow-3"></div>
+
+        <div class="catalog-view" id="catalog-view">
+            <header class="catalog-header">
+                <h1 class="catalog-title">Arnav's Antique Collection</h1>
+                <p class="catalog-subtitle">Redefining Clocks. Redefining Future</p>
+            </header>
+
+            <div class="catalog-grid">
+                <button class="catalog-card active" data-clock="1">
+                    <span class="card-num">I</span>
+                    <span class="card-name">Columna</span>
+                </button>
+                <button class="catalog-card active" data-clock="2">
+                    <span class="card-num">II</span>
+                    <span class="card-name">Orbis</span>
+                </button>
+                <button class="catalog-card active" data-clock="3">
+                    <span class="card-num">III</span>
+                    <span class="card-name">Volvella</span>
+                </button>
+                <button class="catalog-card active" data-clock="4">
+                    <span class="card-num">IV</span>
+                    <span class="card-name">Diurna</span>
+                </button>
+                <button class="catalog-card locked" disabled>
+                    <span class="card-num">V</span>
+                    <span class="card-name">Clock 5</span>
+                </button>
+                <button class="catalog-card locked" disabled>
+                    <span class="card-num">VI</span>
+                    <span class="card-name">Clock 6</span>
+                </button>
+                <button class="catalog-card locked" disabled>
+                    <span class="card-num">VII</span>
+                    <span class="card-name">Clock 7</span>
+                </button>
+                <button class="catalog-card locked" disabled>
+                    <span class="card-num">VIII</span>
+                    <span class="card-name">Clock 8</span>
+                </button>
+                <button class="catalog-card locked" disabled>
+                    <span class="card-num">IX</span>
+                    <span class="card-name">Clock 9</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js?v=3"></script>
+</body>
+
+</html>
